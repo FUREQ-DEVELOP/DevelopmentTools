@@ -15,7 +15,7 @@ FUREQ-DEVELOPの全開発班が使う日本語Windowsデスクトップアプリ
 3. Repositoryのclone/fetch、安全なpull、branch/status/diff/commit/push/PRへの導線。
 4. Submodule/Nested Submodule状態、再帰取得、固定SHAと更新候補の表示。
 5. Full/Rendering/Engine/Game/Shared/Role/Custom Setup、計画、進捗、中断/再開、検証。
-6. LFS状態と取得方式、Issue/Project/PRの基本表示と操作。
+6. Local LFS pointer inventory without downloading LFS payloads; Issue/Project/PR basic views and operations.
 7. 開発環境診断、共通マニュアル/ツールへの入口、エラーと操作ログ。
 8. Windows x64 self-contained ZIPの試験配布。
 

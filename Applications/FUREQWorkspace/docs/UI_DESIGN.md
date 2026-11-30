@@ -9,10 +9,10 @@
 1. GuestまたはSign in
 2. Setup mode
 3. 保存先
-4. Git/Git LFSとディスクの診断
+4. Gitとディスクの診断（LFSデータは取得しない）
 5. 対象repo選択
 6. Submoduleと既存worktreeの確認
-7. LFS方式と通信量/容量の警告
+7. LFSデータを取得しないことの表示
 8. Setup Planの最終確認
 9. 進捗・詳細ログ
 10. 完了/部分成功レポート

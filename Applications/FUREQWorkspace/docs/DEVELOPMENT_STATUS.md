@@ -75,6 +75,7 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - A new local trial ZIP was generated from `main` commit `b49c0a6` as `artifacts/trial/win-x64-20261130-030520.zip` (73,417,519 bytes). The package contains the executable, manifest, README, and user/admin/release-note manuals. The SHA-256 sidecar matches `e3a29a4887fbc0a2f6b71cd1fdea84cb202ee5108e419708f4f9cb250086d572`; archive inspection found no PDB, credential, private-key, or local database entries. It is a local trial artifact and has not been uploaded.
 - On 2026-11-30, a live organization inventory confirmed 15 repositories, all `PUBLIC`, and 0 open Pull Requests. The running WPF app accessibility tree showed the signed-in `fureq-dev` account, 9 teams, and all 15 repositories. This was the existing same-Windows-user app process, not a clean-account or keyboard-only accessibility test.
 - The public repository `FUREQ-DEVELOP/.github-private` has a name and description referring to private/member-only/internal information. Its public README says all repositories are public and warns against committing internal information, credentials, or personal data. The naming/description conflict should be clarified; this read-only check did not audit every historical file or Git object for sensitive content.
+- The user confirmed LFS is not used. Workspace Setup now fixes plans to the existing `Development` enum for compatibility, hides LFS download-mode choices, and reports that payloads are skipped. Local pointer inventory remains read-only; LFS objects are never downloaded.
 
 ## In progress
 - Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
@@ -84,9 +85,9 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - PHASE 10 markdown viewer/editor is local-only and has not been visually checked in a clean user profile; save/update behavior is covered by local filesystem and Git tests.
 - PHASE 11 asset inventory has not been visually checked in the WPF app; live Issue creation and LFS payload access were not exercised.
 - PHASE 12 tool execution is not exercised because the checkout has no registered tool; UI visual check remains pending.
-- PHASE 07 LFS estimates/selection and live 14-repository pilot remain open validation items.
+- PHASE 07 live 14-repository setup pilot remains open; LFS size estimation and selection are out of scope because the user confirmed LFS is not used.
 - PHASE 06 submodule operations were tested only with nested local repositories; no organization repository was initialized or updated.
-- PHASE 07 Lightweight/Complete/Custom LFS modes are deliberately blocked pending payload-size estimation and path selection. Only Development mode (skip LFS) executes.
+- PHASE 07 setup never downloads LFS payloads. The UI exposes no LFS mode selector; the service continues to reject non-Development modes from older or external plans.
 - The live clean-clone check for all 14 public repositories and team pilot have not run; no organization repositories were cloned by this change.
 - Device Flow and Windows Credential Manager restoration after app restart were verified with the same Windows user. Sign-out deletion and clean-account behavior remain unverified.
 - PHASE 05 GitHub push and PR creation were not exercised against the live organization; only local Git and fake-HTTP tests ran.
@@ -106,5 +107,5 @@ Formal distribution is not published. The formal Release version/notes still nee
 ## Next
 1. Complete role-based WPF UI/error-recovery and accessibility checks.
 2. Run the latest trial ZIP in a clean Windows user profile and verify first-run Device Flow and sign-out behavior.
-3. Finish PHASE 07 LFS size/selection support and the live 14-repository pilot.
+3. Complete the live 14-repository setup pilot with LFS downloads disabled.
 4. Verify update check/download when a product Release is available; obtain separate approval before publishing any formal Release.

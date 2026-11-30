@@ -30,10 +30,10 @@ Store mapping in versioned JSON schema, not source absolute paths. Allow flat la
 - Custom: explicit selection with dependencies shown and overrideable.
 
 ## Planning/execution
-1. Read-only diagnostics, repository listing, disk check, path scan, remote/identity detection, `.gitmodules` dependency graph, tooling and estimated LFS.
-2. Show Setup Plan with unique id, repo id/url/branch/path, existing state, dependencies, LFS mode/estimate, warnings/blockers and actions. Revalidate before execution.
-3. Confirm, create no more than three top-level clones concurrently. Serialize worktree-specific operations. Initialize submodules recursively with bounded jobs and configured LFS mode.
-4. Validate origin, branch/commit, gitlinks, nested modules, LFS status, and preserve all successful items. Save resumable state after every item.
+1. Read-only diagnostics, repository listing, disk check, path scan, remote/identity detection, `.gitmodules` dependency graph and tooling.
+2. Show Setup Plan with unique id, repo id/url/branch/path, existing state, dependencies, a notice that LFS payloads are skipped, warnings/blockers and actions. Revalidate before execution.
+3. Confirm, create no more than three top-level clones concurrently. Serialize worktree-specific operations. Initialize submodules recursively with bounded jobs and LFS smudge disabled.
+4. Validate origin, branch/commit, gitlinks, nested modules, and preserve all successful items. Save resumable state after every item.
 5. Report success, partial success, skipped, blocked and failure with next action.
 
 ## Existing folders/repositories
@@ -42,9 +42,7 @@ Store mapping in versioned JSON schema, not source absolute paths. Allow flat la
 - Do not reset, clean, stash, checkout, pull or update nested gitlinks during discovery.
 - Clone to an app-created staging directory and promote only after validation. Cancel leaves completed repos intact and records resumable items.
 
-## LFS modes
-- Development default: skip automatic smudge/download, show pointer count/state.
-- Lightweight: selected repo/paths only after estimate.
-- Complete: all LFS objects only after explicit confirmation of estimate/free budget; never assume unlimited use.
-- Custom: per repository/path selection.
-All remain configurable; never create large test assets.
+## LFS
+- LFS payloads are not used or downloaded by Workspace Setup. Git LFS smudge remains disabled during clones and submodule initialization.
+- The setup UI has no LFS mode selector. Plans use the existing `Development` enum value for persisted-plan compatibility and clearly report that no LFS data will be retrieved.
+- The asset inventory may identify local LFS pointer files and their declared sizes, but never downloads their objects.
