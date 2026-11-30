@@ -69,6 +69,13 @@
 - 安全策: Manifestはサイズ/件数/スキーマ/Organization名/Release URLを検証し、実行や更新には使わない。Issue書き込みは毎回確認。
 - 検証: 宣言依存とGitlinkの分離、Organization外依存拒否の一時データテスト。
 
+## D-013: Actions activity and notifications
+- 状態: PHASE 14実装済み、PR/画面確認待ち
+- 決定: Workflow、最近の実行、Artifact metadata、Releaseを選択した公開repositoryから読み取り専用で取得する。API権限の追加を避けるため公開APIを認証なしで使い、1回の手動更新を4 requestに限定する。
+- 通知: 直近のrun/releaseからローカル活動フィードを作り、アプリ実行中に再更新して変化を検出した時だけWindows tray balloonを表示する。初回取得では既存run/releaseの通知を出さない。
+- 制限: GitHub通知Inbox REST APIはGitHub App Device Flow tokenに対応しないため使わない。classic PATを求めない。背景polling、通知履歴の永続化、Artifact/Release資産ダウンロードは行わない。
+- 検証: fake HTTPでmapping、認証なし、Organization/repository名の入力検証を確認。live API/画面通知の確認は未実施。
+
 ## 保留
 - Visual Studio 2026/SDK updateの実行完了日は未確認。
 - GitHub App Client ID、install ID、app permission実値。

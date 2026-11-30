@@ -57,6 +57,9 @@
                                 <DataTrigger Binding="{Binding CurrentKey}" Value="dependencies">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding CurrentKey}" Value="actions">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
@@ -374,6 +377,99 @@
                         <TextBox Text="{Binding TeamRequestDetails, UpdateSourceTrigger=PropertyChanged}" ToolTip="機能要求・SDK/API変更・影響範囲" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" Padding="8" Margin="0,0,0,6" />
                         <TextBox Text="{Binding RelatedIssueUrl, UpdateSourceTrigger=PropertyChanged}" ToolTip="関連するFUREQ-DEVELOP Issue URL（任意）" Padding="8" Margin="0,0,0,8" />
                         <Button Content="確認して連携Issueを作成" Command="{Binding CreateTeamRequestCommand}" HorizontalAlignment="Left" Padding="14,8" />
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="#D9E1E5" BorderThickness="1" CornerRadius="8" Padding="22">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentKey}" Value="actions">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <TextBlock Text="リポジトリ" FontWeight="SemiBold" />
+                        <DockPanel Margin="0,4,0,8">
+                            <Button DockPanel.Dock="Right" Content="更新" Command="{Binding RefreshActivityCommand}"
+                                    Padding="14,7" Margin="8,0,0,0" />
+                            <ComboBox ItemsSource="{Binding Repositories}" SelectedItem="{Binding SelectedRepository}"
+                                      DisplayMemberPath="FullName" Padding="6" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding ActivityStatusText}" Foreground="#55636C" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <TextBlock Text="Workflow" FontSize="17" FontWeight="SemiBold" />
+                        <DataGrid ItemsSource="{Binding Workflows}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" MinHeight="50" MaxHeight="180" Margin="0,6,0,14">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="名前" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="状態" Binding="{Binding State}" Width="120" />
+                                <DataGridTextColumn Header="パス" Binding="{Binding Path}" Width="3*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="最近の実行" FontSize="17" FontWeight="SemiBold" />
+                        <DataGrid ItemsSource="{Binding WorkflowRuns}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" MinHeight="50" MaxHeight="220" Margin="0,6,0,14">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Workflow" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="状態" Binding="{Binding Status}" Width="100" />
+                                <DataGridTextColumn Header="結果" Binding="{Binding Conclusion}" Width="100" />
+                                <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="1.5*" />
+                                <DataGridTextColumn Header="開始" Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140" />
+                                <DataGridTemplateColumn Header="詳細" Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock><Hyperlink NavigateUri="{Binding HtmlUrl}" RequestNavigate="OpenGitHubLink">開く</Hyperlink></TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="Artifact（安全のため自動ダウンロードしません）" FontSize="17" FontWeight="SemiBold" />
+                        <DataGrid ItemsSource="{Binding Artifacts}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" MinHeight="50" MaxHeight="180" Margin="0,6,0,14">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="名前" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="サイズ（bytes）" Binding="{Binding SizeInBytes}" Width="130" />
+                                <DataGridCheckBoxColumn Header="期限切れ" Binding="{Binding Expired}" Width="90" />
+                                <DataGridTextColumn Header="有効期限" Binding="{Binding ExpiresAt, StringFormat={}{0:yyyy-MM-dd}}" Width="120" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="最近のRelease" FontSize="17" FontWeight="SemiBold" />
+                        <DataGrid ItemsSource="{Binding Releases}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" MinHeight="50" MaxHeight="180" Margin="0,6,0,14">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="名前" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="Tag" Binding="{Binding TagName}" Width="1.5*" />
+                                <DataGridCheckBoxColumn Header="Pre-release" Binding="{Binding PreRelease}" Width="100" />
+                                <DataGridTextColumn Header="公開日時" Binding="{Binding PublishedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="150" />
+                                <DataGridTextColumn Header="Assets" Binding="{Binding Assets.Count}" Width="70" />
+                                <DataGridTemplateColumn Header="詳細" Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock><Hyperlink NavigateUri="{Binding HtmlUrl}" RequestNavigate="OpenGitHubLink">開く</Hyperlink></TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="通知センター（この画面で取得した最近の活動。GitHub通知Inboxとは別）" FontSize="17" FontWeight="SemiBold" />
+                        <ListBox ItemsSource="{Binding ActivityNotifications}" MinHeight="80" MaxHeight="260" Margin="0,6,0,0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="5">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                                       Foreground="#65747D" Margin="8,0,0,0" />
+                                            <TextBlock Text="{Binding Category}" Foreground="{StaticResource WorkspaceAccent}" FontWeight="SemiBold" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Summary}" Foreground="#55636C" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </StackPanel>
                 </Border>
                 <Border Background="White" BorderBrush="#D9E1E5" BorderThickness="1" CornerRadius="8"

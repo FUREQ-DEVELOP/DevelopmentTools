@@ -16,6 +16,7 @@
 | 11 | Asset browser/requests/LFS status | thumbnails do not download unselected payloads |
 | 12 | Tool Manifest and controlled launch | malicious path/manifest tests |
 | 13 | Dependency graph, SDK/API changes and cross-team requests | graph from gitlinks plus declared edges |
-| 14-17 | Actions/Release/notifications, app updates, hardening, formal ZIP release | separate approval for external release |
+| 14 | Public Actions/Release activity, local notification feed and Windows notification | read-only scope, rate-aware refresh, no artifact download |
+| 15-17 | App/product updates, integration hardening, formal ZIP release | separate approval for external release |
 
 Keep each phase in its own PR-sized change. Do not start product engine/rendering implementation.

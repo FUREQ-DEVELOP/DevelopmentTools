@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using MessageBox = System.Windows.MessageBox;
 using Microsoft.Win32;
 using FUREQ.Workspace.Application;
 using FUREQ.Workspace.Domain;
@@ -29,6 +30,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private readonly IWorkspaceAssetService _assetService;
     private readonly IWorkspaceToolService _toolService;
     private readonly IDependencyGraphService _dependencyGraphService;
+    private readonly IRepositoryActivityService _repositoryActivityService;
+    private readonly IWorkspaceActivityNotifier _activityNotifier;
     private string _currentKey = "home";
     private string _repositoryStatus = "未取得";
     private string _authenticationStatus = "ゲストモード（公開情報のみ）";
@@ -72,6 +75,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private string _teamRequestTitle = "";
     private string _teamRequestDetails = "";
     private string _relatedIssueUrl = "";
+    private string _activityStatusText = "公開リポジトリを選択してActionsとReleaseを確認してください。";
+    private string? _observedActivityRepository;
+    private Dictionary<long, (string Status, string? Conclusion)> _observedRuns = [];
+    private HashSet<long> _observedReleases = [];
 
     public MainWindowViewModel(
         IRepositoryDiscovery repositoryDiscovery,
@@ -86,7 +93,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         IMarkdownDocumentService markdownService,
         IWorkspaceAssetService assetService,
         IWorkspaceToolService toolService,
-        IDependencyGraphService dependencyGraphService)
+        IDependencyGraphService dependencyGraphService,
+        IRepositoryActivityService repositoryActivityService,
+        IWorkspaceActivityNotifier activityNotifier)
     {
         _repositoryDiscovery = repositoryDiscovery;
         _authorization = authorization;
@@ -101,6 +110,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _assetService = assetService;
         _toolService = toolService;
         _dependencyGraphService = dependencyGraphService;
+        _repositoryActivityService = repositoryActivityService;
+        _activityNotifier = activityNotifier;
         _navigateCommand = new RelayCommand(parameter => Navigate(parameter as string));
         LoadRepositoriesCommand = new AsyncRelayCommand(LoadRepositoriesAsync);
         SignInCommand = new AsyncRelayCommand(SignInAsync);
@@ -140,6 +151,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         RunToolCommand = new AsyncRelayCommand(RunToolAsync);
         LoadDependencyGraphCommand = new AsyncRelayCommand(LoadDependencyGraphAsync);
         CreateTeamRequestCommand = new AsyncRelayCommand(CreateTeamRequestAsync);
+        RefreshActivityCommand = new AsyncRelayCommand(RefreshActivityAsync);
         Repositories = [];
         Teams = [];
         WorkspaceProfiles = [];
@@ -158,6 +170,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         Assets = [];
         Tools = [];
         DeclaredDependencies = [];
+        Workflows = [];
+        WorkflowRuns = [];
+        Artifacts = [];
+        Releases = [];
+        ActivityNotifications = [];
         NavigationItems =
         [
             new NavigationItem("home", "ホーム", _navigateCommand),
@@ -167,6 +184,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             new NavigationItem("assets", "資産", _navigateCommand),
             new NavigationItem("tools", "共通ツール", _navigateCommand),
             new NavigationItem("dependencies", "依存・班間連携", _navigateCommand),
+            new NavigationItem("actions", "Actions・通知", _navigateCommand),
             new NavigationItem("settings", "設定", _navigateCommand)
         ];
     }
@@ -190,6 +208,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public ObservableCollection<WorkspaceAsset> Assets { get; }
     public ObservableCollection<WorkspaceTool> Tools { get; }
     public ObservableCollection<DeclaredDependency> DeclaredDependencies { get; }
+    public ObservableCollection<GitHubWorkflow> Workflows { get; }
+    public ObservableCollection<GitHubWorkflowRun> WorkflowRuns { get; }
+    public ObservableCollection<GitHubArtifact> Artifacts { get; }
+    public ObservableCollection<GitHubRelease> Releases { get; }
+    public ObservableCollection<WorkspaceNotification> ActivityNotifications { get; }
     public IReadOnlyList<WorkspaceSetupMode> SetupModes { get; }
     public IReadOnlyList<LfsDownloadMode> LfsModes { get; }
     public ICommand LoadRepositoriesCommand { get; }
@@ -230,6 +253,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public ICommand RunToolCommand { get; }
     public ICommand LoadDependencyGraphCommand { get; }
     public ICommand CreateTeamRequestCommand { get; }
+    public ICommand RefreshActivityCommand { get; }
     public string WorkspaceName { get => _workspaceName; set { _workspaceName = value; OnPropertyChanged(); } }
     public string WorkspaceRole { get => _workspaceRole; set { _workspaceRole = value; OnPropertyChanged(); } }
     public string WorkspaceRootPath { get => _workspaceRootPath; set { _workspaceRootPath = value; OnPropertyChanged(); } }
@@ -248,7 +272,18 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public WorkspaceSetupPlan? SetupPlan { get => _setupPlan; private set { _setupPlan = value; OnPropertyChanged(); } }
     public string SetupStatusText { get => _setupStatusText; private set { _setupStatusText = value; OnPropertyChanged(); } }
     public bool IsSetupRunning { get => _isSetupRunning; private set { _isSetupRunning = value; OnPropertyChanged(); } }
-    public RepositoryMetadata? SelectedRepository { get => _selectedRepository; set { _selectedRepository = value; OnPropertyChanged(); } }
+    public RepositoryMetadata? SelectedRepository
+    {
+        get => _selectedRepository;
+        set
+        {
+            if (_selectedRepository == value) return;
+            _selectedRepository = value;
+            OnPropertyChanged();
+            if (_currentKey == "actions") _ = RefreshActivityAsync();
+        }
+    }
+    public string ActivityStatusText { get => _activityStatusText; private set { _activityStatusText = value; OnPropertyChanged(); } }
     public GitHubWorkItem? SelectedIssue { get => _selectedIssue; set { _selectedIssue = value; OnPropertyChanged(); } }
     public GitHubProject? SelectedProject { get => _selectedProject; set { _selectedProject = value; OnPropertyChanged(); } }
     public string IssueTitle { get => _issueTitle; set { _issueTitle = value; OnPropertyChanged(); } }
@@ -302,6 +337,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         "assets" => "資産",
         "tools" => "共通ツール",
         "dependencies" => "依存関係・班間連携",
+        "actions" => "Actions・Release・通知",
         "settings" => "設定",
         _ => "開発ワークスペース"
     };
@@ -314,6 +350,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         "assets" => "ローカル画像とGit LFS pointerの状態を確認し、資産依頼をIssueで共有します。",
         "tools" => "登録済みManifestを検証し、許可されたDevelopmentTools内の実行ファイルだけを起動します。",
         "dependencies" => "Submoduleの固定SHAと宣言済みSDK/API互換性を確認し、他班への要求をIssueで共有します。",
+        "actions" => "公開リポジトリのWorkflow、実行結果、Artifact、Releaseと、このアプリが観測した更新通知を確認します。",
         "settings" => "保存先、表示、同期方法など、この端末の設定を管理します。",
         _ => "開発環境の構築、共同開発、制作支援への入口です。"
     };
@@ -329,6 +366,89 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(CurrentKey));
         OnPropertyChanged(nameof(CurrentTitle));
         OnPropertyChanged(nameof(CurrentDescription));
+        if (key == "actions") _ = RefreshActivityAsync();
+    }
+
+    private async Task RefreshActivityAsync()
+    {
+        var repository = SelectedRepository;
+        if (repository is null)
+        {
+            ActivityStatusText = "先にリポジトリを読み込んでください。";
+            return;
+        }
+        if (!string.Equals(repository.Visibility, "public", StringComparison.OrdinalIgnoreCase))
+        {
+            ClearActivity();
+            ActivityStatusText = "この画面は公開リポジトリだけを対象にしています。";
+            return;
+        }
+
+        if (_observedActivityRepository != repository.FullName) ClearActivity();
+        ActivityStatusText = $"{repository.FullName} の情報を取得中…";
+        try
+        {
+            var activity = await _repositoryActivityService.GetActivityAsync(repository.FullName);
+            if (!string.Equals(SelectedRepository?.FullName, repository.FullName, StringComparison.Ordinal)) return;
+
+            var newNotifications = activity.Runs
+                .Select(run => new WorkspaceNotification($"run:{run.Id}", repository.FullName, "Workflow",
+                    run.Name, $"{run.Status}{(run.Conclusion is null ? "" : $" · {run.Conclusion}")} · {run.Branch}", run.CreatedAt, run.HtmlUrl))
+                .Concat(activity.Releases.Select(release => new WorkspaceNotification($"release:{release.Id}", repository.FullName,
+                    "Release", release.Name, release.TagName, release.PublishedAt ?? DateTimeOffset.MinValue, release.HtmlUrl)))
+                .OrderByDescending(item => item.CreatedAt)
+                .Take(30)
+                .ToArray();
+
+            if (_observedActivityRepository == repository.FullName)
+            {
+                foreach (var run in activity.Runs.Take(5))
+                {
+                    if (_observedRuns.TryGetValue(run.Id, out var previous) &&
+                        (previous.Status != run.Status || previous.Conclusion != run.Conclusion))
+                        _activityNotifier.Show("Workflowの状態が変わりました", $"{run.Name}: {run.Status} {run.Conclusion}".Trim());
+                }
+                foreach (var release in activity.Releases.Take(3).Where(item => !_observedReleases.Contains(item.Id)))
+                    _activityNotifier.Show("新しいReleaseがあります", $"{repository.Name}: {release.Name}");
+            }
+
+            _observedActivityRepository = repository.FullName;
+            _observedRuns = activity.Runs.ToDictionary(run => run.Id, run => (run.Status, run.Conclusion));
+            _observedReleases = activity.Releases.Select(release => release.Id).ToHashSet();
+            Replace(Workflows, activity.Workflows);
+            Replace(WorkflowRuns, activity.Runs);
+            Replace(Artifacts, activity.Artifacts);
+            Replace(Releases, activity.Releases);
+            Replace(ActivityNotifications, newNotifications);
+            ActivityStatusText = $"{repository.FullName} · Workflow {Workflows.Count}件 / 実行 {WorkflowRuns.Count}件 / Artifact {Artifacts.Count}件 / Release {Releases.Count}件。Artifactは一覧表示のみです。";
+        }
+        catch (HttpRequestException)
+        {
+            ActivityStatusText = "GitHub APIから取得できませんでした。公開設定、通信、API制限を確認して再試行してください。";
+        }
+        catch (TaskCanceledException)
+        {
+            ActivityStatusText = "取得がタイムアウトしました。再試行してください。";
+        }
+        catch (Exception)
+        {
+            ActivityStatusText = "Actions/Release情報を読み込めませんでした。リポジトリを確認して再試行してください。";
+        }
+    }
+
+    private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> values)
+    {
+        target.Clear();
+        foreach (var value in values) target.Add(value);
+    }
+
+    private void ClearActivity()
+    {
+        Workflows.Clear();
+        WorkflowRuns.Clear();
+        Artifacts.Clear();
+        Releases.Clear();
+        ActivityNotifications.Clear();
     }
 
     private async Task LoadRepositoriesAsync()
