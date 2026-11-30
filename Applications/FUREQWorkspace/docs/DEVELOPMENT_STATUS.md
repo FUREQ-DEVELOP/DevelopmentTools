@@ -66,9 +66,11 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
 - PHASE 16 adds a path-filtered Windows CI workflow for Release build and the full test suite. It uses read-only `contents` permission, SHA-pinned official actions, no artifacts, and no release publication.
 - PHASE 16 CI merged as PR #17; both the PR run and post-merge `main` run succeeded (Release build and 55/55 tests).
 - PHASE 16 WPF smoke check: Release app launched and initialized its local DB; guest repository discovery returned 15 public repos; Workspace Setup and Update Management screens rendered; manual update check correctly showed no matching product Release. No profile, clone, issue, or release was created.
+- PHASE 03 live Device Flow was authorized by the user on 2026-11-30. The running app displayed the signed-in account `fureq-dev`, discovered 9 organization teams, and displayed all 15 public organization repositories (14 initial repositories plus `Site`). No repository was cloned and no GitHub write was performed.
+- Organization-wide open Pull Request inventory via authenticated GitHub CLI returned 0 open PRs across 15 repositories on 2026-11-30.
 
 ## In progress
-- Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, sign-in UI verification, clean-account trial, and a live 14-repository pilot remain outstanding.
+- Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
 - PHASE 15 live unauthenticated Release API check succeeded and found zero Releases/zero matching product Releases. Real asset download/checksum verification cannot run until a product Release exists.
 - Public API read check succeeded without authentication for `RenderingWorkspace`: 1 workflow, 0 runs, 0 artifacts, 0 releases. `DevelopmentTools` returned empty Actions/Release collections as expected.
 - PHASE 09 trial ZIP is not a formal release; it has not been uploaded or distributed. Clean Windows user/account trial remains pending.
@@ -79,7 +81,7 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
 - PHASE 06 submodule operations were tested only with nested local repositories; no organization repository was initialized or updated.
 - PHASE 07 Lightweight/Complete/Custom LFS modes are deliberately blocked pending payload-size estimation and path selection. Only Development mode (skip LFS) executes.
 - The live clean-clone check for all 14 public repositories and team pilot have not run; no organization repositories were cloned by this change.
-- PHASE 03 Device Flow and Windows Credential Manager persistence are not yet verified against live user authorization.
+- Device Flow was verified with a live user authorization; Windows Credential Manager persistence across app restart/sign-out remains unverified.
 - PHASE 05 GitHub push and PR creation were not exercised against the live organization; only local Git and fake-HTTP tests ran.
 - PHASE 14 is scoped to one selected public repository per manual refresh. Activity baselines exist only for the current app session; no background polling or persistent notification history is included.
 - GitHub's notification inbox is not read because its REST API does not accept the app's Device Flow token; no classic PAT is requested or stored.
@@ -96,6 +98,6 @@ PHASE 17. Formal distribution and manuals are not implemented yet.
 
 ## Next
 1. Complete role-based WPF UI/error-recovery and accessibility checks.
-2. Verify update check/download when a product Release is available.
-3. Finish PHASE 07 LFS size/selection support and the 14-repository pilot.
-4. Verify Device Flow and run the ZIP in a clean Windows user profile.
+2. Run the published trial ZIP in a clean Windows user profile and verify Credential Manager persistence across restart/sign-out.
+3. Finish PHASE 07 LFS size/selection support and the live 14-repository pilot.
+4. Verify update check/download when a product Release is available.
