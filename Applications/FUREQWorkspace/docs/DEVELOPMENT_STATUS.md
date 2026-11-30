@@ -68,7 +68,8 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - PHASE 16 WPF smoke check: Release app launched and initialized its local DB; guest repository discovery returned 15 public repos; Workspace Setup and Update Management screens rendered; manual update check correctly showed no matching product Release. No profile, clone, issue, or release was created.
 - PHASE 03 live Device Flow was authorized by the user on 2026-11-30. The running app displayed the signed-in account `fureq-dev`, discovered 9 organization teams, and displayed all 15 public organization repositories (14 initial repositories plus `Site`). No repository was cloned and no repository content, Issue, or PR was written.
 - Organization-wide open Pull Request inventory via authenticated GitHub CLI returned 0 open PRs across 15 repositories on 2026-11-30.
-- PHASE 17 preparation adds Japanese user/admin guides and changes the trial publish script to use a fresh timestamped directory, refuse existing outputs, include manuals, and emit a SHA-256 sidecar. This PR does not rebuild or publish a product ZIP/Release.
+- PHASE 17 preparation adds Japanese user/admin guides and changes the trial publish script to use a fresh timestamped directory, refuse existing outputs, include manuals, and emit a SHA-256 sidecar. PR #20 did not rebuild or publish a product ZIP/Release.
+- A fresh local trial package was generated from `main` as `artifacts/trial/win-x64-20261130-025038.zip` (73,416,564 bytes). ZIP inspection found the single-file executable, manifest, README, and both guides; no PDB, credential, or local database files were present. The SHA-256 sidecar matched a fresh hash calculation. This package has not been run under a clean Windows account and has not been published.
 
 ## In progress
 - Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
