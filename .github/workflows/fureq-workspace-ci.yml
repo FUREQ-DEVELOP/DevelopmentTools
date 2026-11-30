@@ -1,0 +1,45 @@
+name: FUREQ Workspace CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Applications/FUREQWorkspace/**'
+      - '.github/workflows/fureq-workspace-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Applications/FUREQWorkspace/**'
+      - '.github/workflows/fureq-workspace-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fureq-workspace-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Windows build and tests
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Build
+        working-directory: Applications/FUREQWorkspace
+        run: dotnet build FUREQ.Workspace.sln --configuration Release
+
+      - name: Test
+        working-directory: Applications/FUREQWorkspace
+        run: dotnet test FUREQ.Workspace.sln --configuration Release --no-build
