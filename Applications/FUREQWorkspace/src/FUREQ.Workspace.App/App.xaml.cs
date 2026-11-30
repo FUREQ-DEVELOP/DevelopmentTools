@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Net.Http;
 using System.Windows;
+using MessageBox = System.Windows.MessageBox;
 
 namespace FUREQ.Workspace.App;
 
@@ -53,6 +54,8 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<IGitWriteIdentityValidator, GitHubGitWriteIdentityValidator>();
                 services.AddSingleton<IGitHubPullRequestService, GitHubPullRequestService>();
                 services.AddSingleton<IGitHubCollaborationService, GitHubCollaborationService>();
+                services.AddSingleton<IRepositoryActivityService, GitHubRepositoryActivityService>();
+                services.AddSingleton<IWorkspaceActivityNotifier, WindowsActivityNotifier>();
                 services.AddSingleton<MainWindowViewModel>();
                 services.AddSingleton<MainWindow>();
             })

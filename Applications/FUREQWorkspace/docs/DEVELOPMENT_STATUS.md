@@ -1,12 +1,12 @@
 # Development status
 
-Updated: 2026-11-27 (JST)
-Current: PHASE 13 — COMPLETE IN CONSOLIDATED MAIN PR #2 (INDEPENDENT REVIEW PENDING)
+Updated: 2026-11-30 (JST)
+Current: PHASE 14 — ACTIONS / RELEASE / ACTIVITY NOTIFICATIONS IMPLEMENTED LOCALLY
 
 ## Completed
 - PHASE 00: Read-only repository/org/plan/access/submodule/project/actions/billing/environment survey.
 - Confirmed FUREQ Workspace had no source/project/tests. DevelopmentTools `main` contained README only.
-- PHASE 01 design documents and contributor instructions are included in main PR #2. PHASE 02-13 implementation PRs #3-#14 have been squash-merged in reverse stack order into the PR #2 head branch.
+- PHASE 01-13 design and implementation are merged to DevelopmentTools `main` through PR #2; the phase stack was consolidated before merge.
 - DevelopmentTools foundation PR #1 is merged to `main` using the permitted squash strategy; the original PR branch is retained because other repositories pin its commit as a submodule.
 - GitHub App `FUREQ Workspace` registered with Device Flow and installed on exactly the initial 14 selected repositories. Site was excluded. One App private key remains because GitHub does not allow deleting the last key.
 - Visual Studio Community 2026 updated to 18.12.1. .NET SDK 10.0.404 and runtime 10.0.15 are installed; the application pins SDK 10.0.404.
@@ -56,11 +56,13 @@ Current: PHASE 13 — COMPLETE IN CONSOLIDATED MAIN PR #2 (INDEPENDENT REVIEW PE
 - PHASE 09 adds a repeatable self-contained win-x64 single-file ZIP publish script and trial manifest; generated artifact is local and gitignored.
 - Published trial executable launched on this Windows account; WPF startup and local DB initialization were observed. This is not a clean-account/clean-machine trial, and live GitHub sign-in was not performed.
 - PHASE 09 checkpoint: Release build succeeded with 0 warnings / 0 errors; all 35 tests passed at that phase.
+- PHASE 14 adds read-only Workflow, recent run, Artifact metadata and Release listing for the selected public repository, plus a recent activity feed and Windows tray-balloon notifications for newly observed run-state/release changes.
+- PHASE 14 makes four public API requests per manual refresh. It does not download Artifacts or Release assets, poll in the background, or read/modify the GitHub notification inbox.
+- PHASE 14 fake-HTTP tests cover response mapping, unauthenticated requests, and rejection of repositories outside FUREQ-DEVELOP.
 
 ## In progress
-- Main PR #2 now contains the Phase 01-13 app and design changes (89 files). Its earlier approval became stale after the stack was consolidated and must be renewed.
-- Foundation PR #1 is still open in 13 other organization repositories and awaits independent review; DevelopmentTools PR #1 is merged.
-- Repository write access was granted to the existing second organization member `rumo-dev` on all 14 repositories so required reviews can count; only `fureq-dev` and `rumo-dev` are current organization members.
+- PHASE 14 is implemented on `feature/fureq-workspace-phase-14`; Release build succeeded with 0 warnings / 0 errors and all 52 tests passed.
+- Public API read check succeeded without authentication for `RenderingWorkspace`: 1 workflow, 0 runs, 0 artifacts, 0 releases. `DevelopmentTools` returned empty Actions/Release collections as expected.
 - PHASE 09 trial ZIP is not a formal release; it has not been uploaded or distributed. Clean Windows user/account trial remains pending.
 - PHASE 10 markdown viewer/editor is local-only and has not been visually checked in a clean user profile; save/update behavior is covered by local filesystem and Git tests.
 - PHASE 11 asset inventory has not been visually checked in the WPF app; live Issue creation and LFS payload access were not exercised.
@@ -71,21 +73,22 @@ Current: PHASE 13 — COMPLETE IN CONSOLIDATED MAIN PR #2 (INDEPENDENT REVIEW PE
 - The live clean-clone check for all 14 public repositories and team pilot have not run; no organization repositories were cloned by this change.
 - PHASE 03 Device Flow and Windows Credential Manager persistence are not yet verified against live user authorization.
 - PHASE 05 GitHub push and PR creation were not exercised against the live organization; only local Git and fake-HTTP tests ran.
+- PHASE 14 is scoped to one selected public repository per manual refresh. Activity baselines exist only for the current app session; no background polling or persistent notification history is included.
+- GitHub's notification inbox is not read because its REST API does not accept the app's Device Flow token; no classic PAT is requested or stored.
+- The Windows tray-balloon notification has not yet been visually verified on this machine.
 
 ## Not started
-PHASE 14-17. Actions/Release/notifications and update/hardening features are not implemented yet.
+PHASE 15-17. App/product update management, integrated hardening, and formal distribution are not implemented yet.
 
 ## Environment constraints
 - Current install: VS2026 18.12.1, .NET SDK 10.0.404 and runtime 10.0.15. A .NET 11 SDK/runtime is also present in the machine installation; `global.json` pins the project to .NET 10.
 - Visual Studio 2022 is also present but the app targets .NET 10 through Visual Studio 2026.
-- DevelopmentTools `main` has the platform foundation. The full Workspace app remains in PR #2 and has not been merged to `main`.
-- The 13 foundation PRs outside DevelopmentTools are still awaiting review; several setup branches are pinned by submodules.
+- DevelopmentTools `main` contains the Phase 01-13 app; all organization foundation PRs have been merged.
 - No LFS payload, public Issue, GitHub Release or paid resource created.
 
 ## Next
-1. Obtain refreshed independent review for main PR #2 and independent reviews for the 13 remaining foundation PRs #1; do not bypass branch protections.
-2. After review, merge PR #2 with the repository's allowed squash strategy.
-3. Verify Phase 03 Device Flow and authenticated team/repository discovery in the live app.
-4. After review/merge, exercise PHASE 05 writes only through the app's confirmation flow and use dedicated/approved targets for any live write verification.
-5. Finish PHASE 07 LFS size/selection support and the 14-repository pilot before treating PHASE 07 as complete.
-6. Run the ZIP in a clean Windows user profile before treating PHASE 09 as trial-verified.
+1. Review and merge the PHASE 14 feature PR using the repository's branch protection and squash strategy.
+2. Verify the Actions page and tray notifications in the WPF app with a real public repository.
+3. Verify PHASE 03 Device Flow and authenticated team/repository discovery in the live app.
+4. Finish PHASE 07 LFS size/selection support and the 14-repository pilot.
+5. Run the ZIP in a clean Windows user profile before treating PHASE 09 as trial-verified.

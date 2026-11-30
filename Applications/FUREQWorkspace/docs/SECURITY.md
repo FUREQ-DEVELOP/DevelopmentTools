@@ -32,6 +32,8 @@ Common tools are discovered only from strict version 1 manifests under `Tools/` 
 
 Dependency declarations are untrusted local repository data. Read only the fixed `.fureq/dependencies.json` path, enforce size/count limits and strict versioned fields, restrict repository names and Release URLs to FUREQ-DEVELOP, and never execute declarations. Related Issue URLs in requests are validated before inclusion; Issue creation still requires confirmation.
 
+Actions, artifact and release metadata is fetched only for a validated public FUREQ-DEVELOP repository. Remote text is displayed as plain text; artifacts and assets are not downloaded or opened. Tray notification text is length-limited. Refresh is user initiated to avoid background API polling.
+
 ## Logs/database
 No tokens, authorization headers, credential output, complete private paths unless needed, or unnecessary source/issue content in logs. Local DB holds only settings, worktree inventory, cache and resumable setup state. Define bounded retention before Phase 02. Do not commit live DBs.
 
