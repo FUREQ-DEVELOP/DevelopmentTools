@@ -15,13 +15,13 @@ This is an internal trial build for FUREQ-DEVELOP. It is not a formal public rel
 
 - Complete clean Windows account first-run/sign-in/sign-out verification.
 - Complete role-based UI, keyboard-only, high-DPI, and high-contrast review.
-- Complete the live 14-repository setup pilot and selected LFS-mode verification.
+- Complete the live 14-repository setup pilot. Setup intentionally skips LFS payloads.
 - Review the final version, exact Release asset name, ZIP SHA-256, and Release notes.
 
 ## Known limits
 
 - No formal GitHub Release has been published; the product update check may find no matching release.
 - The app never silently extracts, runs, or replaces itself during an update.
-- Lightweight, Complete, and Custom LFS payload modes remain unavailable; trial setup skips LFS objects.
+- Workspace Setup intentionally skips all LFS payloads; the user cannot select an LFS download mode.
 - GitHub notification inbox polling, background polling, and an installer are not included.
 - The app can only perform GitHub writes permitted to the signed-in user and explicitly confirmed in the UI.

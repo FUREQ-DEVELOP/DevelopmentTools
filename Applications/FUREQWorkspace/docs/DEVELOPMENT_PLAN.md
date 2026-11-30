@@ -9,7 +9,7 @@
 | 04 | Workspace profiles, local inventory | duplicate identity/path tests |
 | 05 | Git runner/status/branch/commit/fetch/pull/push/PR | safety tests and local-repo integration |
 | 06 | Submodule graph, recursive init, pinned SHA/update preview | nested local graph tests |
-| 07 | Full Workspace Setup, plan/progress/resume/LFS modes | all 14 public repos clean-clone test, then team pilot |
+| 07 | Full Workspace Setup, plan/progress/resume; skip LFS payloads | all 14 public repos clean-clone test, then team pilot |
 | 08 | Issues, Projects and PR basics | read/write via user permissions, no production test writes |
 | 09 | MVP integration, Windows x64 self-contained ZIP trial | required tests and clean Windows trial |
 | 10 | Markdown document browsing/editing/search/templates | safe rendering and Git diff tests |

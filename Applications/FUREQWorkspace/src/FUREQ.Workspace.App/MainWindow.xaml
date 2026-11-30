@@ -108,10 +108,7 @@
                             <TextBlock DockPanel.Dock="Left" Text="モード" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox ItemsSource="{Binding SetupModes}" SelectedItem="{Binding SelectedSetupMode}" Padding="6" />
                         </DockPanel>
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock DockPanel.Dock="Left" Text="LFS" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox ItemsSource="{Binding LfsModes}" SelectedItem="{Binding SelectedLfsMode}" Padding="6" />
-                        </DockPanel>
+                        <TextBlock Text="LFSデータは取得しません" Margin="0,0,0,8" />
                         <TextBox Text="{Binding CustomRepositoryNames, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Custom mode: リポジトリ名を改行またはカンマ区切りで入力" Padding="8" Margin="0,0,0,8" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">

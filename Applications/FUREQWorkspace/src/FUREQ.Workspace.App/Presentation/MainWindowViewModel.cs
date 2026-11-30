@@ -53,7 +53,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private CancellationTokenSource? _setupCancellation;
     private WorkspaceSetupPlan? _setupPlan;
     private WorkspaceSetupMode _selectedSetupMode = WorkspaceSetupMode.Full;
-    private LfsDownloadMode _selectedLfsMode = LfsDownloadMode.Development;
     private string _setupStatusText = "公開リポジトリを読み込んで計画を作成してください。";
     private bool _isSetupRunning;
     private string _customRepositoryNames = "";
@@ -173,7 +172,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         GitChangedPaths = [];
         Submodules = [];
         SetupModes = Enum.GetValues<WorkspaceSetupMode>();
-        LfsModes = Enum.GetValues<LfsDownloadMode>();
         SetupItems = [];
         Issues = [];
         PullRequests = [];
@@ -229,7 +227,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public ObservableCollection<GitHubRelease> Releases { get; }
     public ObservableCollection<WorkspaceNotification> ActivityNotifications { get; }
     public IReadOnlyList<WorkspaceSetupMode> SetupModes { get; }
-    public IReadOnlyList<LfsDownloadMode> LfsModes { get; }
     public ICommand LoadRepositoriesCommand { get; }
     public ICommand SignInCommand { get; }
     public ICommand SignOutCommand { get; }
@@ -291,7 +288,6 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private string _submoduleStatusText = "未確認";
     public string SubmoduleStatusText { get => _submoduleStatusText; private set { _submoduleStatusText = value; OnPropertyChanged(); } }
     public WorkspaceSetupMode SelectedSetupMode { get => _selectedSetupMode; set { _selectedSetupMode = value; OnPropertyChanged(); } }
-    public LfsDownloadMode SelectedLfsMode { get => _selectedLfsMode; set { _selectedLfsMode = value; OnPropertyChanged(); } }
     public WorkspaceSetupPlan? SetupPlan { get => _setupPlan; private set { _setupPlan = value; OnPropertyChanged(); } }
     public string SetupStatusText { get => _setupStatusText; private set { _setupStatusText = value; OnPropertyChanged(); } }
     public bool IsSetupRunning { get => _isSetupRunning; private set { _isSetupRunning = value; OnPropertyChanged(); } }
@@ -665,7 +661,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             }
             var custom = CustomRepositoryNames.Split(['\r', '\n', ',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             SetupPlan = await _workspaceSetupService.CreatePlanAsync(SelectedWorkspaceProfile, SelectedSetupMode,
-                Repositories.ToArray(), SelectedLfsMode, custom);
+                Repositories.ToArray(), LfsDownloadMode.Development, custom);
             ShowSetupPlan(SetupPlan);
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException or HttpRequestException)
@@ -740,7 +736,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     {
         SetupItems.Clear();
         foreach (var item in plan.Items) SetupItems.Add(item);
-        SetupStatusText = $"{plan.Mode} · {plan.Items.Count}件 · Clone {plan.CloneItems.Count}件 · 再利用 {plan.Items.Count(item => item.State == SetupItemState.Reuse)}件 · ブロッカー {plan.Blockers.Count}件 · LFS {plan.LfsMode}";
+        SetupStatusText = $"{plan.Mode} · {plan.Items.Count}件 · Clone {plan.CloneItems.Count}件 · 再利用 {plan.Items.Count(item => item.State == SetupItemState.Reuse)}件 · ブロッカー {plan.Blockers.Count}件 · LFSデータ取得なし";
     }
 
     private async Task LoadIssuesAsync()
