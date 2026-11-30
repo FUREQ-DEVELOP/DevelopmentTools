@@ -64,11 +64,12 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
 - PHASE 15 fake-HTTP tests cover version selection, product filtering, successful verified download, refusing destination overwrite, and checksum mismatch cleanup.
 - PHASE 15 merged to DevelopmentTools `main` as PR #16 on 2026-11-30.
 - PHASE 16 adds a path-filtered Windows CI workflow for Release build and the full test suite. It uses read-only `contents` permission, SHA-pinned official actions, no artifacts, and no release publication.
+- PHASE 16 CI merged as PR #17; both the PR run and post-merge `main` run succeeded (Release build and 55/55 tests).
+- PHASE 16 WPF smoke check: Release app launched and initialized its local DB; guest repository discovery returned 15 public repos; Workspace Setup and Update Management screens rendered; manual update check correctly showed no matching product Release. No profile, clone, issue, or release was created.
 
 ## In progress
-- PHASE 16 CI workflow is implemented on `feature/fureq-workspace-phase-16`; PR #17's first Windows Actions run succeeded (Release build and 55/55 tests). The same checks pass locally with 0 warnings / 0 errors.
-- Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
-- PHASE 15 live unauthenticated Release API check succeeded and found zero Releases/zero matching product Releases. WPF update-page visual check is pending; real asset download/checksum verification cannot run until a product Release exists.
+- Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, sign-in UI verification, clean-account trial, and a live 14-repository pilot remain outstanding.
+- PHASE 15 live unauthenticated Release API check succeeded and found zero Releases/zero matching product Releases. Real asset download/checksum verification cannot run until a product Release exists.
 - Public API read check succeeded without authentication for `RenderingWorkspace`: 1 workflow, 0 runs, 0 artifacts, 0 releases. `DevelopmentTools` returned empty Actions/Release collections as expected.
 - PHASE 09 trial ZIP is not a formal release; it has not been uploaded or distributed. Clean Windows user/account trial remains pending.
 - PHASE 10 markdown viewer/editor is local-only and has not been visually checked in a clean user profile; save/update behavior is covered by local filesystem and Git tests.
@@ -90,7 +91,7 @@ PHASE 17. Formal distribution and manuals are not implemented yet.
 ## Environment constraints
 - Current install: VS2026 18.12.1, .NET SDK 10.0.404 and runtime 10.0.15. A .NET 11 SDK/runtime is also present in the machine installation; `global.json` pins the project to .NET 10.
 - Visual Studio 2022 is also present but the app targets .NET 10 through Visual Studio 2026.
-- Phase 15 is merged as PR #16. Phase 16 CI succeeded on PR #17; all organization foundation PRs have been merged.
+- Phase 15 is merged as PR #16. Phase 16 is merged as PR #17; all organization foundation PRs have been merged.
 - No LFS payload, public Issue, GitHub Release or paid resource created.
 
 ## Next
