@@ -22,7 +22,7 @@
 - API write timeout results in OutcomeUnknown and remote-state check before retry.
 
 ## CI
-DevelopmentTools is public. Use a small Ubuntu job for restore/build/unit checks where supported and Windows for WPF build/UI verification only as required. Minimize runs, artifacts and duration; no paid service, no LFS payload, least GITHUB_TOKEN permissions. Existing actions allowlist must be respected.
+DevelopmentTools is public. `.github/workflows/fureq-workspace-ci.yml` uses a standard Windows runner because the solution contains WPF and targets `win-x64`. It runs only for app/workflow changes, builds the Release solution, and runs the test suite. Checkout/setup-dotnet are pinned to verified commit SHAs, the token is read-only and checkout credentials are not persisted. No test artifact is uploaded, no LFS payload is fetched, and no release is published. GitHub documents standard hosted runners for public repositories as free and unlimited; confirm current plan terms if the repository's visibility changes.
 - Trial packaging publishes the app project only as a self-contained win-x64 single-file ZIP, then verifies startup using a clean Windows account. Do not upload/distribute the trial from CI without separate approval.
 
 ## Initial automated checks

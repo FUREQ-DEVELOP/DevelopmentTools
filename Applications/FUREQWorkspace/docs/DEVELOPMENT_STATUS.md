@@ -1,7 +1,7 @@
 # Development status
 
 Updated: 2026-11-30 (JST)
-Current: PHASE 15 — UPDATE MANAGEMENT IN PROGRESS
+Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
 
 ## Completed
 - PHASE 00: Read-only repository/org/plan/access/submodule/project/actions/billing/environment survey.
@@ -62,9 +62,12 @@ Current: PHASE 15 — UPDATE MANAGEMENT IN PROGRESS
 - PHASE 14 reviewed and merged to DevelopmentTools `main` as PR #15 on 2026-11-30.
 - PHASE 15 adds the app version (`0.1.0-trial`), explicit product Release check, exact tag/asset allowlist, user-selected ZIP download, size checks, and SHA-256 verification before saving.
 - PHASE 15 fake-HTTP tests cover version selection, product filtering, successful verified download, refusing destination overwrite, and checksum mismatch cleanup.
+- PHASE 15 merged to DevelopmentTools `main` as PR #16 on 2026-11-30.
+- PHASE 16 adds a path-filtered Windows CI workflow for Release build and the full test suite. It uses read-only `contents` permission, SHA-pinned official actions, no artifacts, and no release publication.
 
 ## In progress
-- PHASE 15 is implemented on `feature/fureq-workspace-phase-15`; Release build succeeded with 0 warnings / 0 errors and all 55 tests passed.
+- PHASE 16 CI workflow is implemented on `feature/fureq-workspace-phase-16`; PR #17's first Windows Actions run succeeded (Release build and 55/55 tests). The same checks pass locally with 0 warnings / 0 errors.
+- Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
 - PHASE 15 live unauthenticated Release API check succeeded and found zero Releases/zero matching product Releases. WPF update-page visual check is pending; real asset download/checksum verification cannot run until a product Release exists.
 - Public API read check succeeded without authentication for `RenderingWorkspace`: 1 workflow, 0 runs, 0 artifacts, 0 releases. `DevelopmentTools` returned empty Actions/Release collections as expected.
 - PHASE 09 trial ZIP is not a formal release; it has not been uploaded or distributed. Clean Windows user/account trial remains pending.
@@ -82,17 +85,16 @@ Current: PHASE 15 — UPDATE MANAGEMENT IN PROGRESS
 - The Windows tray-balloon notification has not yet been visually verified on this machine.
 
 ## Not started
-PHASE 16-17. Integrated test/UI/security hardening and formal distribution are not implemented yet.
+PHASE 17. Formal distribution and manuals are not implemented yet.
 
 ## Environment constraints
 - Current install: VS2026 18.12.1, .NET SDK 10.0.404 and runtime 10.0.15. A .NET 11 SDK/runtime is also present in the machine installation; `global.json` pins the project to .NET 10.
 - Visual Studio 2022 is also present but the app targets .NET 10 through Visual Studio 2026.
-- DevelopmentTools `main` contains FUREQ Workspace through Phase 14; all organization foundation PRs have been merged.
+- Phase 15 is merged as PR #16. Phase 16 CI succeeded on PR #17; all organization foundation PRs have been merged.
 - No LFS payload, public Issue, GitHub Release or paid resource created.
 
 ## Next
-1. Review and merge the PHASE 15 PR using branch protection and squash.
-2. Verify update check and download UI when a product Release is available.
-3. Verify PHASE 03 Device Flow and authenticated team/repository discovery in the live app.
-4. Finish PHASE 07 LFS size/selection support and the 14-repository pilot.
-5. Run the ZIP in a clean Windows user profile before treating PHASE 09 as trial-verified.
+1. Complete role-based WPF UI/error-recovery and accessibility checks.
+2. Verify update check/download when a product Release is available.
+3. Finish PHASE 07 LFS size/selection support and the 14-repository pilot.
+4. Verify Device Flow and run the ZIP in a clean Windows user profile.
