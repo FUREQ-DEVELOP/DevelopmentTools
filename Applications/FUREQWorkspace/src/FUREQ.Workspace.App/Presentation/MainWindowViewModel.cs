@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Windows;
 using MessageBox = System.Windows.MessageBox;
 using Microsoft.Win32;
+using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using FUREQ.Workspace.Application;
 using FUREQ.Workspace.Domain;
 
@@ -32,6 +33,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private readonly IDependencyGraphService _dependencyGraphService;
     private readonly IRepositoryActivityService _repositoryActivityService;
     private readonly IWorkspaceActivityNotifier _activityNotifier;
+    private readonly IWorkspaceUpdateService _updateService;
     private string _currentKey = "home";
     private string _repositoryStatus = "未取得";
     private string _authenticationStatus = "ゲストモード（公開情報のみ）";
@@ -79,6 +81,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private string? _observedActivityRepository;
     private Dictionary<long, (string Status, string? Conclusion)> _observedRuns = [];
     private HashSet<long> _observedReleases = [];
+    private string _updateStatusText = "更新を確認してください。確認時のみGitHub APIへ接続します。";
+    private WorkspaceUpdateRelease? _availableUpdate;
+    private readonly Version _currentVersion;
+    private readonly bool _isTrialVersion;
 
     public MainWindowViewModel(
         IRepositoryDiscovery repositoryDiscovery,
@@ -95,7 +101,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         IWorkspaceToolService toolService,
         IDependencyGraphService dependencyGraphService,
         IRepositoryActivityService repositoryActivityService,
-        IWorkspaceActivityNotifier activityNotifier)
+        IWorkspaceActivityNotifier activityNotifier,
+        IWorkspaceUpdateService updateService)
     {
         _repositoryDiscovery = repositoryDiscovery;
         _authorization = authorization;
@@ -112,6 +119,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _dependencyGraphService = dependencyGraphService;
         _repositoryActivityService = repositoryActivityService;
         _activityNotifier = activityNotifier;
+        _updateService = updateService;
+        var versionText = typeof(MainWindowViewModel).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion;
+        _isTrialVersion = versionText?.Contains("trial", StringComparison.OrdinalIgnoreCase) == true;
+        _currentVersion = Version.TryParse(versionText?.Split('-', '+')[0], out var parsedVersion) ? parsedVersion : new Version(0, 0, 0);
         _navigateCommand = new RelayCommand(parameter => Navigate(parameter as string));
         LoadRepositoriesCommand = new AsyncRelayCommand(LoadRepositoriesAsync);
         SignInCommand = new AsyncRelayCommand(SignInAsync);
@@ -152,6 +164,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         LoadDependencyGraphCommand = new AsyncRelayCommand(LoadDependencyGraphAsync);
         CreateTeamRequestCommand = new AsyncRelayCommand(CreateTeamRequestAsync);
         RefreshActivityCommand = new AsyncRelayCommand(RefreshActivityAsync);
+        CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync);
+        DownloadUpdateCommand = new AsyncRelayCommand(DownloadUpdateAsync);
         Repositories = [];
         Teams = [];
         WorkspaceProfiles = [];
@@ -185,6 +199,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             new NavigationItem("tools", "共通ツール", _navigateCommand),
             new NavigationItem("dependencies", "依存・班間連携", _navigateCommand),
             new NavigationItem("actions", "Actions・通知", _navigateCommand),
+            new NavigationItem("updates", "更新管理", _navigateCommand),
             new NavigationItem("settings", "設定", _navigateCommand)
         ];
     }
@@ -254,6 +269,14 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public ICommand LoadDependencyGraphCommand { get; }
     public ICommand CreateTeamRequestCommand { get; }
     public ICommand RefreshActivityCommand { get; }
+    public ICommand CheckUpdatesCommand { get; }
+    public ICommand DownloadUpdateCommand { get; }
+    public string CurrentVersionText => typeof(MainWindowViewModel).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+        .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? _currentVersion.ToString();
+    public string UpdateStatusText { get => _updateStatusText; private set { _updateStatusText = value; OnPropertyChanged(); } }
+    public WorkspaceUpdateRelease? AvailableUpdate { get => _availableUpdate; private set { _availableUpdate = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsUpdateAvailable)); } }
+    public bool IsUpdateAvailable => AvailableUpdate is not null &&
+        (AvailableUpdate.Version > _currentVersion || (_isTrialVersion && AvailableUpdate.Version == _currentVersion));
     public string WorkspaceName { get => _workspaceName; set { _workspaceName = value; OnPropertyChanged(); } }
     public string WorkspaceRole { get => _workspaceRole; set { _workspaceRole = value; OnPropertyChanged(); } }
     public string WorkspaceRootPath { get => _workspaceRootPath; set { _workspaceRootPath = value; OnPropertyChanged(); } }
@@ -338,6 +361,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         "tools" => "共通ツール",
         "dependencies" => "依存関係・班間連携",
         "actions" => "Actions・Release・通知",
+        "updates" => "更新管理",
         "settings" => "設定",
         _ => "開発ワークスペース"
     };
@@ -351,6 +375,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         "tools" => "登録済みManifestを検証し、許可されたDevelopmentTools内の実行ファイルだけを起動します。",
         "dependencies" => "Submoduleの固定SHAと宣言済みSDK/API互換性を確認し、他班への要求をIssueで共有します。",
         "actions" => "公開リポジトリのWorkflow、実行結果、Artifact、Releaseと、このアプリが観測した更新通知を確認します。",
+        "updates" => "FUREQ Workspaceの製品Releaseを確認し、チェックサムを検証してZIPを保存します。アプリの置換・実行は自動では行いません。",
         "settings" => "保存先、表示、同期方法など、この端末の設定を管理します。",
         _ => "開発環境の構築、共同開発、制作支援への入口です。"
     };
@@ -367,6 +392,67 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(CurrentTitle));
         OnPropertyChanged(nameof(CurrentDescription));
         if (key == "actions") _ = RefreshActivityAsync();
+    }
+
+    private async Task CheckUpdatesAsync()
+    {
+        UpdateStatusText = "製品Releaseを確認しています…";
+        try
+        {
+            AvailableUpdate = await _updateService.GetLatestAsync();
+            if (AvailableUpdate is null)
+                UpdateStatusText = "FUREQ Workspace用の配布ZIPとSHA-256を含む公開Releaseはありません。";
+            else if (IsUpdateAvailable)
+                UpdateStatusText = $"更新があります: {CurrentVersionText} → {AvailableUpdate.Version} ({AvailableUpdate.AssetSize:N0} bytes)。ダウンロード時にSHA-256を照合します。";
+            else
+                UpdateStatusText = $"最新です。現在 {CurrentVersionText} / 公開版 {AvailableUpdate.Version}。";
+        }
+        catch (HttpRequestException)
+        {
+            UpdateStatusText = "GitHubから更新情報を取得できませんでした。ネットワークまたはAPI制限を確認してください。";
+        }
+        catch (TaskCanceledException)
+        {
+            UpdateStatusText = "更新確認がタイムアウトしました。再試行してください。";
+        }
+        catch (Exception)
+        {
+            UpdateStatusText = "更新情報を確認できませんでした。後でもう一度お試しください。";
+        }
+    }
+
+    private async Task DownloadUpdateAsync()
+    {
+        var release = AvailableUpdate;
+        if (release is null || !IsUpdateAvailable) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = "FUREQ Workspace更新ZIPの保存先",
+            FileName = release.AssetName,
+            Filter = "ZIPアーカイブ (*.zip)|*.zip",
+            AddExtension = true,
+            DefaultExt = ".zip",
+            OverwritePrompt = false
+        };
+        if (dialog.ShowDialog() != true) return;
+        if (File.Exists(dialog.FileName))
+        {
+            UpdateStatusText = "選択した保存先にファイルがあります。別のファイル名または場所を選択してください。既存ファイルは変更していません。";
+            return;
+        }
+
+        if (MessageBox.Show($"{release.Name} ({release.TagName})\n{release.AssetSize:N0} bytes\n\nGitHub Releaseのチェックサムと照合してZIPを保存します。展開やアプリの更新は行いません。続けますか？",
+            "更新ZIPのダウンロード", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
+        UpdateStatusText = "更新ZIPをダウンロードし、SHA-256を検証しています…";
+        try
+        {
+            var sha256 = await _updateService.DownloadVerifiedAsync(release, dialog.FileName);
+            UpdateStatusText = $"検証済みZIPを保存しました: {dialog.FileName}\nSHA-256: {sha256}\n展開後にアプリを終了し、既存ファイルのバックアップを取ってから手動で置き換えてください。";
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException)
+        {
+            UpdateStatusText = $"ダウンロードまたはチェックサム検証に失敗しました。未検証ファイルは保存していません。{Environment.NewLine}{exception.Message}";
+        }
     }
 
     private async Task RefreshActivityAsync()

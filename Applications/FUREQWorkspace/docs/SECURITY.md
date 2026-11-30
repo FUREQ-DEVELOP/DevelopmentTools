@@ -34,6 +34,9 @@ Dependency declarations are untrusted local repository data. Read only the fixed
 
 Actions, artifact and release metadata is fetched only for a validated public FUREQ-DEVELOP repository. Remote text is displayed as plain text; artifacts and assets are not downloaded or opened. Tray notification text is length-limited. Refresh is user initiated to avoid background API polling.
 
+## Product updates
+Update metadata is read from the public DevelopmentTools Release API only after the user requests a check. Accept only the exact product tag prefix, asset name, and HTTPS GitHub Release URL. Cap the ZIP size at 1 GiB. Download only after confirmation and a save-path choice, write to a temporary sibling file, compare byte count and SHA-256 with GitHub's asset digest, then move into a previously unused destination. On failure remove the temporary file. Never extract, launch, or replace app files automatically; display the digest and manual replacement guidance.
+
 ## Logs/database
 No tokens, authorization headers, credential output, complete private paths unless needed, or unnecessary source/issue content in logs. Local DB holds only settings, worktree inventory, cache and resumable setup state. Define bounded retention before Phase 02. Do not commit live DBs.
 

@@ -1,7 +1,7 @@
 # Development status
 
 Updated: 2026-11-30 (JST)
-Current: PHASE 14 — ACTIONS / RELEASE / ACTIVITY NOTIFICATIONS IMPLEMENTED LOCALLY
+Current: PHASE 15 — UPDATE MANAGEMENT IN PROGRESS
 
 ## Completed
 - PHASE 00: Read-only repository/org/plan/access/submodule/project/actions/billing/environment survey.
@@ -59,9 +59,13 @@ Current: PHASE 14 — ACTIONS / RELEASE / ACTIVITY NOTIFICATIONS IMPLEMENTED LOC
 - PHASE 14 adds read-only Workflow, recent run, Artifact metadata and Release listing for the selected public repository, plus a recent activity feed and Windows tray-balloon notifications for newly observed run-state/release changes.
 - PHASE 14 makes four public API requests per manual refresh. It does not download Artifacts or Release assets, poll in the background, or read/modify the GitHub notification inbox.
 - PHASE 14 fake-HTTP tests cover response mapping, unauthenticated requests, and rejection of repositories outside FUREQ-DEVELOP.
+- PHASE 14 reviewed and merged to DevelopmentTools `main` as PR #15 on 2026-11-30.
+- PHASE 15 adds the app version (`0.1.0-trial`), explicit product Release check, exact tag/asset allowlist, user-selected ZIP download, size checks, and SHA-256 verification before saving.
+- PHASE 15 fake-HTTP tests cover version selection, product filtering, successful verified download, refusing destination overwrite, and checksum mismatch cleanup.
 
 ## In progress
-- PHASE 14 is implemented on `feature/fureq-workspace-phase-14`; Release build succeeded with 0 warnings / 0 errors and all 52 tests passed.
+- PHASE 15 is implemented on `feature/fureq-workspace-phase-15`; Release build succeeded with 0 warnings / 0 errors and all 55 tests passed.
+- PHASE 15 live unauthenticated Release API check succeeded and found zero Releases/zero matching product Releases. WPF update-page visual check is pending; real asset download/checksum verification cannot run until a product Release exists.
 - Public API read check succeeded without authentication for `RenderingWorkspace`: 1 workflow, 0 runs, 0 artifacts, 0 releases. `DevelopmentTools` returned empty Actions/Release collections as expected.
 - PHASE 09 trial ZIP is not a formal release; it has not been uploaded or distributed. Clean Windows user/account trial remains pending.
 - PHASE 10 markdown viewer/editor is local-only and has not been visually checked in a clean user profile; save/update behavior is covered by local filesystem and Git tests.
@@ -78,17 +82,17 @@ Current: PHASE 14 — ACTIONS / RELEASE / ACTIVITY NOTIFICATIONS IMPLEMENTED LOC
 - The Windows tray-balloon notification has not yet been visually verified on this machine.
 
 ## Not started
-PHASE 15-17. App/product update management, integrated hardening, and formal distribution are not implemented yet.
+PHASE 16-17. Integrated test/UI/security hardening and formal distribution are not implemented yet.
 
 ## Environment constraints
 - Current install: VS2026 18.12.1, .NET SDK 10.0.404 and runtime 10.0.15. A .NET 11 SDK/runtime is also present in the machine installation; `global.json` pins the project to .NET 10.
 - Visual Studio 2022 is also present but the app targets .NET 10 through Visual Studio 2026.
-- DevelopmentTools `main` contains the Phase 01-13 app; all organization foundation PRs have been merged.
+- DevelopmentTools `main` contains FUREQ Workspace through Phase 14; all organization foundation PRs have been merged.
 - No LFS payload, public Issue, GitHub Release or paid resource created.
 
 ## Next
-1. Review and merge the PHASE 14 feature PR using the repository's branch protection and squash strategy.
-2. Verify the Actions page and tray notifications in the WPF app with a real public repository.
+1. Review and merge the PHASE 15 PR using branch protection and squash.
+2. Verify update check and download UI when a product Release is available.
 3. Verify PHASE 03 Device Flow and authenticated team/repository discovery in the live app.
 4. Finish PHASE 07 LFS size/selection support and the 14-repository pilot.
 5. Run the ZIP in a clean Windows user profile before treating PHASE 09 as trial-verified.
