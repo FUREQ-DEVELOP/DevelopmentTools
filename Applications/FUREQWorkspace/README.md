@@ -4,7 +4,14 @@ FUREQ-DEVELOP向けのWindows共同開発ポータルです。GitHub、Git、Sub
 
 開発は [要件](docs/REQUIREMENTS.md)、[設計](docs/ARCHITECTURE.md)、[進捗](docs/DEVELOPMENT_STATUS.md)から始めます。
 
-PHASE 04を実装中です。班・職種ごとのプロファイルを保存し、指定フォルダー直下の`.git`マーカーを持つディレクトリを読み取り専用で棚卸しします。PHASE 03のゲスト公開リポジトリ一覧とGitHub App Device Flowも実装済みですが、実機サインインは未確認です。Access/Refresh TokenはWindows資格情報マネージャーに保存し、SQLiteには保存しません。
+PHASE 16の統合・配布準備中です。Release版はWindows x64向けself-contained ZIPを予定しています。試用版は未署名で、現時点で正式GitHub Releaseはありません。Releaseビルド、ユーザー/管理者向けマニュアル、検証済みチェックサムが揃うまで公開しません。
+
+## はじめて使う方へ
+
+- アプリの使い方は[ユーザーガイド](docs/USER_GUIDE.md)を参照してください。
+- 管理者向けのGitHub App、権限、バックアップと復旧は[管理者ガイド](docs/ADMIN_GUIDE.md)を参照してください。
+- 認証なしでも公開リポジトリを閲覧できます。Issue、Pull Request、Projectsなどの認証機能にはGitHubサインインが必要です。
+- GitHubのサインインではアプリに表示された手順を使い、GitHub上で自分自身が承認してください。コードや秘密鍵を共有しないでください。
 
 ## 開発
 
@@ -14,4 +21,4 @@ PHASE 04を実装中です。班・職種ごとのプロファイルを保存し
 - WPFアプリ: `src/FUREQ.Workspace.App/FUREQ.Workspace.App.csproj`
 - ローカルDB: `%LOCALAPPDATA%\FUREQ\FUREQWorkspace\workspace.db`
 
-DBには端末設定のみを保存します。GitHubトークンや秘密情報を保存しません。
+ローカルDBは端末設定、プロファイル、リポジトリ状態を保存します。GitHubトークンはWindows資格情報マネージャーに保管し、SQLiteやリポジトリには保存しません。

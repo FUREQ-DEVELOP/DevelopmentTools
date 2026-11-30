@@ -1,7 +1,7 @@
 # Development status
 
 Updated: 2026-11-30 (JST)
-Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
+Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATION
 
 ## Completed
 - PHASE 00: Read-only repository/org/plan/access/submodule/project/actions/billing/environment survey.
@@ -66,8 +66,9 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
 - PHASE 16 adds a path-filtered Windows CI workflow for Release build and the full test suite. It uses read-only `contents` permission, SHA-pinned official actions, no artifacts, and no release publication.
 - PHASE 16 CI merged as PR #17; both the PR run and post-merge `main` run succeeded (Release build and 55/55 tests).
 - PHASE 16 WPF smoke check: Release app launched and initialized its local DB; guest repository discovery returned 15 public repos; Workspace Setup and Update Management screens rendered; manual update check correctly showed no matching product Release. No profile, clone, issue, or release was created.
-- PHASE 03 live Device Flow was authorized by the user on 2026-11-30. The running app displayed the signed-in account `fureq-dev`, discovered 9 organization teams, and displayed all 15 public organization repositories (14 initial repositories plus `Site`). No repository was cloned and no GitHub write was performed.
+- PHASE 03 live Device Flow was authorized by the user on 2026-11-30. The running app displayed the signed-in account `fureq-dev`, discovered 9 organization teams, and displayed all 15 public organization repositories (14 initial repositories plus `Site`). No repository was cloned and no repository content, Issue, or PR was written.
 - Organization-wide open Pull Request inventory via authenticated GitHub CLI returned 0 open PRs across 15 repositories on 2026-11-30.
+- PHASE 17 preparation adds Japanese user/admin guides and changes the trial publish script to use a fresh timestamped directory, refuse existing outputs, include manuals, and emit a SHA-256 sidecar. This PR does not rebuild or publish a product ZIP/Release.
 
 ## In progress
 - Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
@@ -88,7 +89,7 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS
 - The Windows tray-balloon notification has not yet been visually verified on this machine.
 
 ## Not started
-PHASE 17. Formal distribution and manuals are not implemented yet.
+Formal distribution is not published. Release build and ZIP review, clean-account/role validation, Release notes, update/recovery procedures verification, and explicit release approval remain outstanding.
 
 ## Environment constraints
 - Current install: VS2026 18.12.1, .NET SDK 10.0.404 and runtime 10.0.15. A .NET 11 SDK/runtime is also present in the machine installation; `global.json` pins the project to .NET 10.
@@ -98,6 +99,6 @@ PHASE 17. Formal distribution and manuals are not implemented yet.
 
 ## Next
 1. Complete role-based WPF UI/error-recovery and accessibility checks.
-2. Run the published trial ZIP in a clean Windows user profile and verify Credential Manager persistence across restart/sign-out.
+2. Generate and inspect a fresh trial ZIP, then run it in a clean Windows user profile and verify Credential Manager persistence across restart/sign-out.
 3. Finish PHASE 07 LFS size/selection support and the live 14-repository pilot.
-4. Verify update check/download when a product Release is available.
+4. Verify update check/download when a product Release is available; obtain separate approval before publishing any formal Release.
