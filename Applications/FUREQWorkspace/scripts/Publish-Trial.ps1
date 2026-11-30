@@ -37,6 +37,7 @@ New-Item -ItemType Directory -Path (Join-Path $outputPath 'manuals') | Out-Null
 Copy-Item (Join-Path $appDirectory 'README.md') (Join-Path $outputPath 'README.md')
 Copy-Item (Join-Path $appDirectory 'docs\USER_GUIDE.md') (Join-Path $outputPath 'manuals\USER_GUIDE.md')
 Copy-Item (Join-Path $appDirectory 'docs\ADMIN_GUIDE.md') (Join-Path $outputPath 'manuals\ADMIN_GUIDE.md')
+Copy-Item (Join-Path $appDirectory 'docs\RELEASE_NOTES-0.1.0-trial.md') (Join-Path $outputPath 'manuals\RELEASE_NOTES.md')
 
 $metadata = [ordered]@{
     App = 'FUREQ Workspace'
