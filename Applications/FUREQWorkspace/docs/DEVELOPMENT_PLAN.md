@@ -17,6 +17,8 @@
 | 12 | Tool Manifest and controlled launch | malicious path/manifest tests |
 | 13 | Dependency graph, SDK/API changes and cross-team requests | graph from gitlinks plus declared edges |
 | 14 | Public Actions/Release activity, local notification feed and Windows notification | read-only scope, rate-aware refresh, no artifact download |
-| 15-17 | App/product updates, integration hardening, formal ZIP release | separate approval for external release |
+| 15 | App/product update detection and verified ZIP download | product-only Release, version check, user-selected destination and SHA-256 verification |
+| 16 | Integrated tests and UI/security hardening | integration checklist and regression review |
+| 17 | Formal ZIP release and manuals | separate approval before public release |
 
 Keep each phase in its own PR-sized change. Do not start product engine/rendering implementation.

@@ -60,6 +60,9 @@
                                 <DataTrigger Binding="{Binding CurrentKey}" Value="actions">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding CurrentKey}" Value="updates">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
@@ -470,6 +473,38 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="#D9E1E5" BorderThickness="1" CornerRadius="8" Padding="22" Margin="0,0,0,18">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentKey}" Value="updates">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <TextBlock Text="FUREQ Workspace 更新" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding CurrentVersionText, StringFormat=現在のバージョン: {0}}" Margin="0,8,0,14" Foreground="#55636C" />
+                        <Button Content="更新を確認" Command="{Binding CheckUpdatesCommand}" HorizontalAlignment="Left" Padding="14,8" />
+                        <TextBlock Text="{Binding UpdateStatusText}" Margin="0,14,0,8" TextWrapping="Wrap" />
+                        <Button Content="検証付きZIPを保存…" Command="{Binding DownloadUpdateCommand}" HorizontalAlignment="Left" Padding="14,8">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsUpdateAvailable}" Value="True">
+                                            <Setter Property="IsEnabled" Value="True" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <TextBlock Text="配布対象: FUREQ-DEVELOP/DevelopmentTools の fureq-workspace-v* Release。ZIPは選択した場所へ保存し、SHA-256を検証します。自動展開・実行・置換はしません。"
+                                   Foreground="#65747D" TextWrapping="Wrap" Margin="0,14,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Background="White" BorderBrush="#D9E1E5" BorderThickness="1" CornerRadius="8"

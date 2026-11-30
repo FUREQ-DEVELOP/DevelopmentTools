@@ -55,6 +55,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<IGitHubPullRequestService, GitHubPullRequestService>();
                 services.AddSingleton<IGitHubCollaborationService, GitHubCollaborationService>();
                 services.AddSingleton<IRepositoryActivityService, GitHubRepositoryActivityService>();
+                services.AddSingleton<IWorkspaceUpdateService, GitHubWorkspaceUpdateService>();
                 services.AddSingleton<IWorkspaceActivityNotifier, WindowsActivityNotifier>();
                 services.AddSingleton<MainWindowViewModel>();
                 services.AddSingleton<MainWindow>();

@@ -70,11 +70,17 @@
 - 検証: 宣言依存とGitlinkの分離、Organization外依存拒否の一時データテスト。
 
 ## D-013: Actions activity and notifications
-- 状態: PHASE 14実装済み、PR/画面確認待ち
+- 状態: PHASE 14実装済み、PR #15でmainへマージ済み
 - 決定: Workflow、最近の実行、Artifact metadata、Releaseを選択した公開repositoryから読み取り専用で取得する。API権限の追加を避けるため公開APIを認証なしで使い、1回の手動更新を4 requestに限定する。
 - 通知: 直近のrun/releaseからローカル活動フィードを作り、アプリ実行中に再更新して変化を検出した時だけWindows tray balloonを表示する。初回取得では既存run/releaseの通知を出さない。
 - 制限: GitHub通知Inbox REST APIはGitHub App Device Flow tokenに対応しないため使わない。classic PATを求めない。背景polling、通知履歴の永続化、Artifact/Release資産ダウンロードは行わない。
-- 検証: fake HTTPでmapping、認証なし、Organization/repository名の入力検証を確認。live API/画面通知の確認は未実施。
+- 検証: fake HTTPでmapping、認証なし、Organization/repository名の入力検証を確認。公開Actions画面をRenderingWorkspaceで確認。tray balloonは通知イベントが発生せず未視覚確認。
+
+## D-014: Product update distribution
+- 状態: PHASE 15実装中
+- 決定: `fureq-workspace-vX.Y.Z` Releaseと`FUREQWorkspace-win-x64.zip`だけを更新候補にする。確認はユーザー操作時だけ行い、ZIPはユーザー指定先へ保存する。
+- 検証: Release assetのSHA-256 digestとサイズを照合し、一致した場合だけ未使用の保存先へ移動する。Release公開、展開、実行、アプリ置換は行わない。
+- 見直し条件: 署名済みupdater/installerを別途設計・承認し、rollbackと署名検証が整った場合に自動更新を再検討する。
 
 ## 保留
 - Visual Studio 2026/SDK updateの実行完了日は未確認。
