@@ -13,7 +13,7 @@
 
 正式公開の前に、Release用ビルド、クリーンなWindowsユーザーでの起動/サインイン、各権限の確認、ZIP展開、SHA-256再計算、Releaseノートと手順を確認します。ZIPをGitHub Releaseへアップロードする操作は別途承認後に実行します。製品更新検出はタグ`fureq-workspace-vX.Y.Z`とアセット名`FUREQWorkspace-win-x64.zip`に限定されています。
 
-試用版ZIPは`Publish-Trial.ps1 -CreateZip`で新規の日時付き出力先へ生成できます。既定スクリプトは既存の出力先/ZIPを上書きしません。生成後に`*.zip.sha256`を使ってハッシュを照合し、Release用にコピー/改名する場合はコピー後のZIPをもう一度ハッシュ計算してください。Releaseへアップロードしただけでは利用者の環境は自動更新されません。
+試用版ZIPは`Publish-Trial.ps1 -CreateZip`で新規の日時付き出力先へ生成できます。既定スクリプトは既存の出力先/ZIPを上書きしません。生成後に`*.zip.sha256`を使ってハッシュを照合し、Release用にコピー/改名する場合はコピー後のZIPをもう一度ハッシュ計算してください。ZIPには現行の試用版Release Notes、ユーザーガイド、管理者ガイドを含めます。Releaseへアップロードしただけでは利用者の環境は自動更新されません。
 
 ## 障害復旧
 

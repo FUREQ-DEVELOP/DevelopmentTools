@@ -68,7 +68,7 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - PHASE 16 WPF smoke check: Release app launched and initialized its local DB; guest repository discovery returned 15 public repos; Workspace Setup and Update Management screens rendered; manual update check correctly showed no matching product Release. No profile, clone, issue, or release was created.
 - PHASE 03 live Device Flow was authorized by the user on 2026-11-30. The running app displayed the signed-in account `fureq-dev`, discovered 9 organization teams, and displayed all 15 public organization repositories (14 initial repositories plus `Site`). No repository was cloned and no repository content, Issue, or PR was written.
 - Organization-wide open Pull Request inventory via authenticated GitHub CLI returned 0 open PRs across 15 repositories on 2026-11-30.
-- PHASE 17 preparation adds Japanese user/admin guides and changes the trial publish script to use a fresh timestamped directory, refuse existing outputs, include manuals, and emit a SHA-256 sidecar. PR #20 did not rebuild or publish a product ZIP/Release.
+- PHASE 17 preparation adds Japanese user/admin guides and current trial Release Notes, and changes the trial publish script to use a fresh timestamped directory, refuse existing outputs, include guides/notes, and emit a SHA-256 sidecar. PR #20 did not rebuild or publish a product ZIP/Release.
 - An intermediate local trial package was generated from commit `919d353` as `artifacts/trial/win-x64-20261130-025038.zip` (73,416,564 bytes). Its Home copy predates PR #22, so it is superseded and is not a release candidate.
 - A fresh local trial package was generated from `main` commit `2d3bb75` as `artifacts/trial/win-x64-20261130-025810.zip` (73,416,631 bytes). ZIP inspection found the single-file executable, manifest, README, and both guides; no PDB, credential, or local database files were present. The SHA-256 sidecar matched a fresh hash calculation. The packaged app launched, rendered the updated Home instructions, then restored `fureq-dev` from Windows Credential Manager and fetched 9 teams/15 public repositories after a manual refresh. It has not been run under a clean Windows account or published.
 
@@ -91,7 +91,7 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - The Windows tray-balloon notification has not yet been visually verified on this machine.
 
 ## Not started
-Formal distribution is not published. Release build and ZIP review, clean-account/role validation, Release notes, update/recovery procedures verification, and explicit release approval remain outstanding.
+Formal distribution is not published. The formal Release version/notes still need review; Release ZIP validation, clean-account/role validation, update/recovery procedures verification, and explicit release approval remain outstanding.
 
 ## Environment constraints
 - Current install: VS2026 18.12.1, .NET SDK 10.0.404 and runtime 10.0.15. A .NET 11 SDK/runtime is also present in the machine installation; `global.json` pins the project to .NET 10.
