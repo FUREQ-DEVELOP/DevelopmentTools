@@ -69,7 +69,8 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - PHASE 03 live Device Flow was authorized by the user on 2026-11-30. The running app displayed the signed-in account `fureq-dev`, discovered 9 organization teams, and displayed all 15 public organization repositories (14 initial repositories plus `Site`). No repository was cloned and no repository content, Issue, or PR was written.
 - Organization-wide open Pull Request inventory via authenticated GitHub CLI returned 0 open PRs across 15 repositories on 2026-11-30.
 - PHASE 17 preparation adds Japanese user/admin guides and changes the trial publish script to use a fresh timestamped directory, refuse existing outputs, include manuals, and emit a SHA-256 sidecar. PR #20 did not rebuild or publish a product ZIP/Release.
-- A fresh local trial package was generated from commit `919d353` as `artifacts/trial/win-x64-20261130-025038.zip` (73,416,564 bytes). ZIP inspection found the single-file executable, manifest, README, and both guides; no PDB, credential, or local database files were present. The SHA-256 sidecar matched a fresh hash calculation. This package has not been run under a clean Windows account and has not been published. Its Home screen still had a stale placeholder; rebuild from `main` after PR #22 before considering a release candidate.
+- An intermediate local trial package was generated from commit `919d353` as `artifacts/trial/win-x64-20261130-025038.zip` (73,416,564 bytes). Its Home copy predates PR #22, so it is superseded and is not a release candidate.
+- A fresh local trial package was generated from `main` commit `2d3bb75` as `artifacts/trial/win-x64-20261130-025810.zip` (73,416,631 bytes). ZIP inspection found the single-file executable, manifest, README, and both guides; no PDB, credential, or local database files were present. The SHA-256 sidecar matched a fresh hash calculation. The packaged app launched, rendered the updated Home instructions, then restored `fureq-dev` from Windows Credential Manager and fetched 9 teams/15 public repositories after a manual refresh. It has not been run under a clean Windows account or published.
 
 ## In progress
 - Full role-based WPF UI testing, high-DPI/keyboard/high-contrast review, clean-account trial, and a live 14-repository pilot remain outstanding.
@@ -83,7 +84,7 @@ Current: PHASE 16 — INTEGRATION AND HARDENING IN PROGRESS; PHASE 17 PREPARATIO
 - PHASE 06 submodule operations were tested only with nested local repositories; no organization repository was initialized or updated.
 - PHASE 07 Lightweight/Complete/Custom LFS modes are deliberately blocked pending payload-size estimation and path selection. Only Development mode (skip LFS) executes.
 - The live clean-clone check for all 14 public repositories and team pilot have not run; no organization repositories were cloned by this change.
-- Device Flow was verified with a live user authorization; Windows Credential Manager persistence across app restart/sign-out remains unverified.
+- Device Flow and Windows Credential Manager restoration after app restart were verified with the same Windows user. Sign-out deletion and clean-account behavior remain unverified.
 - PHASE 05 GitHub push and PR creation were not exercised against the live organization; only local Git and fake-HTTP tests ran.
 - PHASE 14 is scoped to one selected public repository per manual refresh. Activity baselines exist only for the current app session; no background polling or persistent notification history is included.
 - GitHub's notification inbox is not read because its REST API does not accept the app's Device Flow token; no classic PAT is requested or stored.
@@ -100,6 +101,6 @@ Formal distribution is not published. Release build and ZIP review, clean-accoun
 
 ## Next
 1. Complete role-based WPF UI/error-recovery and accessibility checks.
-2. Generate and inspect a fresh trial ZIP, then run it in a clean Windows user profile and verify Credential Manager persistence across restart/sign-out.
+2. Run the latest trial ZIP in a clean Windows user profile and verify first-run Device Flow and sign-out behavior.
 3. Finish PHASE 07 LFS size/selection support and the live 14-repository pilot.
 4. Verify update check/download when a product Release is available; obtain separate approval before publishing any formal Release.
